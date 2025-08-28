@@ -1,74 +1,102 @@
-const apiKey = "8002fb480afb2fea4a476cf13d9a0ee5";
+const cardsArray = ['🍎','🍌','🍇','🍉','🍓','🍒','🥝','🍍']; // 8 pairs
+let cardValues = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let score = 0;
+let timerInterval;
+let timeElapsed = 0;
 
-function unixToTime(unix, offset = 0) {
-  let date = new Date((unix + offset) * 1000);
-  let hours = date.getUTCHours().toString().padStart(2, "0");
-  let minutes = date.getUTCMinutes().toString().padStart(2, "0");
-  return `${hours}:${minutes}`;
+const gameBoard = document.getElementById('gameBoard');
+const movesCounter = document.getElementById('moves');
+const timerDisplay = document.getElementById('timer');
+const scoreCounter = document.getElementById('score');
+const restartBtn = document.getElementById('restartBtn');
+
+function shuffle(array) {
+  for(let i = array.length -1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
 }
 
-async function getWeather() {
-  clearError();
-  const input = document.getElementById("cityInput").value.trim();
-  if (!input) {
-    showError("Please enter city,country code (e.g. chennai,in)");
-    return;
-  }
+function startTimer() {
+  clearInterval(timerInterval);
+  timeElapsed = 0;
+  timerDisplay.textContent = timeElapsed;
+  timerInterval = setInterval(() => {
+    timeElapsed++;
+    timerDisplay.textContent = timeElapsed;
+  }, 1000);
+}
 
-  const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(input)}&units=metric&appid=${apiKey}`;
-  try {
-    let response = await fetch(url);
-    if (!response.ok) {
-      showError("City not found or invalid API key.");
-      return;
+function createBoard() {
+  gameBoard.innerHTML = '';
+  matchedPairs = 0;
+  moves = 0;
+  score = 0;
+  movesCounter.textContent = moves;
+  scoreCounter.textContent = score;
+  startTimer();
+
+  cardValues = shuffle([...cardsArray, ...cardsArray]); // duplicate and shuffle
+
+  cardValues.forEach((value, index) => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.value = value;
+
+    const cardInner = document.createElement('div');
+    cardInner.classList.add('card-inner');
+
+    const cardFront = document.createElement('div');
+    cardFront.classList.add('card-front');
+    cardFront.textContent = '❓';  // Single question mark here
+
+    const cardBack = document.createElement('div');
+    cardBack.classList.add('card-back');
+    cardBack.textContent = value;
+
+    cardInner.appendChild(cardFront);
+    cardInner.appendChild(cardBack);
+    card.appendChild(cardInner);
+
+    card.addEventListener('click', () => flipCard(card));
+
+    gameBoard.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if (flippedCards.length === 2 || card.classList.contains('flipped') ) return;
+
+  card.classList.add('flipped');
+  flippedCards.push(card);
+
+  if (flippedCards.length === 2) {
+    moves++;
+    movesCounter.textContent = moves;
+
+    if (flippedCards[0].dataset.value === flippedCards[1].dataset.value) {
+      matchedPairs++;
+      score += 10;  // Increase score for matched pair
+      scoreCounter.textContent = score;
+      flippedCards = [];
+
+      if (matchedPairs === cardsArray.length) {
+        clearInterval(timerInterval);
+        alert(`Congratulations! You won in ${moves} moves and ${timeElapsed} seconds with score ${score}.`);
+      }
+    } else {
+      setTimeout(() => {
+        flippedCards.forEach(card => card.classList.remove('flipped'));
+        flippedCards = [];
+      }, 1000);
     }
-    let data = await response.json();
-    displayWeather(data);
-  } catch {
-    showError("Network error. Please try again.");
   }
 }
 
-function displayWeather(data) {
-  const offset = data.timezone;
+restartBtn.addEventListener('click', createBoard);
 
-  document.getElementById("weatherResult").classList.remove("hidden");
-  document.getElementById("cityName").textContent = `${data.name}, ${data.sys.country}`;
-  document.getElementById("temp").textContent = `${Math.round(data.main.temp)}°C`;
-  document.getElementById("conditions").textContent = data.weather[0].description;
-  document.getElementById("weatherIcon").src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
-  document.getElementById("weatherIcon").alt = data.weather[0].description;
-  document.getElementById("humidity").textContent = data.main.humidity;
-  document.getElementById("windSpeed").textContent = data.wind.speed;
-  document.getElementById("sunrise").textContent = unixToTime(data.sys.sunrise, offset);
-  document.getElementById("sunset").textContent = unixToTime(data.sys.sunset, offset);
-
-  updateBackground(data.weather[0].main.toLowerCase());
-}
-
-function showError(message) {
-  const errorDiv = document.getElementById("error");
-  errorDiv.textContent = message;
-  errorDiv.classList.remove("hidden");
-}
-
-function clearError() {
-  const errorDiv = document.getElementById("error");
-  errorDiv.textContent = "";
-  errorDiv.classList.add("hidden");
-}
-
-function updateBackground(condition) {
-  const bg = {
-    clear: "linear-gradient( #fceabb, #f8b500)",
-
-    clouds: "linear-gradient( #bdc3c7, #2c3e50)",
-    rain: "linear-gradient( #000046, #1cb5e0)",
-    snow: "linear-gradient( #83a4d4, #b6fbff)",
-    thunderstorm: "linear-gradient( #2c3e50, #3498db)",
-    mist: "linear-gradient( #757f9a, #d7dde8)",
-    haze: "linear-gradient( #3e5151, #decba4)"
-  }
-  document.body.style.background = bg[condition] || "linear-gradient( #6dd5fa, #2980b9)";
-}
-
+createBoard();

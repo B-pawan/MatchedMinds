@@ -3,32 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Weather Forecast Dashboard</title>
+  <title>Memory Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
-    <h1>Weather Forecast Dashboard</h1>
-
-    <div class="input-group">
-      <input type="text" id="cityInput" placeholder="Enter city,country (e.g. chennai,in)" />
-      <button onclick="getWeather()">Get Weather</button>
+    <h1>Memory Game</h1>
+    <div id="gameBoard" class="game-board"></div>
+    <div class="stats">
+      <p>Moves: <span id="moves">0</span></p>
+      <p>Time: <span id="timer">0</span> sec</p>
+      <p>Score: <span id="score">0</span></p>
+      
     </div>
-
-    <div id="error" class="hidden"></div>
-
-    <div id="weatherResult" class="hidden">
-      <h2 id="cityName"></h2>
-      <div id="weatherMain">
-        <div class="temp" id="temp"></div>
-        <img id="weatherIcon" alt="Weather Icon" />
-      </div>
-      <p id="conditions"></p>
-      <p><strong>Humidity:</strong> <span id="humidity"></span>%</p>
-      <p><strong>Wind Speed:</strong> <span id="windSpeed"></span> m/s</p>
-      <p><strong>Sunrise:</strong> <span id="sunrise"></span></p>
-      <p><strong>Sunset:</strong> <span id="sunset"></span></p>
-    </div>
+    <button id="restartBtn">Restart</button>
   </div>
 
   <script src="script.js"></script>
